@@ -1,0 +1,106 @@
+android_rootdirs = [
+    "system_ext",
+    "product",
+]
+
+android_symlinks = [
+    {
+        target: "/product",
+        name: "system/product",
+    },
+    {
+        target: "/system_ext",
+        name: "system/system_ext",
+    },
+    {
+        target: "/data/cache",
+        name: "cache",
+    },
+    {
+        target: "/odm/odm_dlkm/etc",
+        name: "odm_dlkm/etc",
+    },
+    {
+        target: "/vendor/vendor_dlkm/etc",
+        name: "vendor_dlkm/etc",
+    },
+]
+
+android_filesystem_defaults {
+    name: "rockchip_ssi_component",
+    deps: [
+        "com.rockchip.fwkservices",
+        "ExactCalculator",
+        "Chromium",
+        "SoundRecorder",
+        "mkntfs",
+        "charger",
+        "ntfs-3g-compart",
+        "ntfsfix",
+        "rockchip.hardware.outputmanager@1.0",
+        "librockchipxxx",
+        "librockchip_servers",
+        "android.hardware.health@2.1",
+        "preinstalled-packages-platform-full-base.xml",
+    ],
+}
+
+android_filesystem_defaults {
+    name: "rockchip_ssi_defaults",
+    defaults: [
+        "system_image_defaults",
+    ],
+    deps: [
+        // handheld packages
+        "Launcher3QuickStep",
+        "Provision",
+        "Settings",
+        "StorageManager",
+        "SystemUI",
+
+        // telephony packages
+        "CarrierConfig",
+
+        ///////////////////////////////////////////
+        // VNDK for GRF
+        ///////////////////////////////////////////
+        "com.android.vndk.v34",
+
+        "Chromium",
+        "Camera2",
+        "LatinIME",
+        "apns-full-conf.xml",
+        "frameworks-base-overlays",
+    ],
+    multilib: {
+        lib64: {
+            deps: [
+                ///////////////////////////////////////////
+                // AVF
+                ///////////////////////////////////////////
+                "com.android.compos",
+                "features_com.android.virt.xml",
+            ],
+        },
+        both: {
+            // PRODUCT_PACKAGES_SHIPPING_API_LEVEL_34
+            deps: ["android.hidl.memory@1.0-impl"],
+        },
+    },
+    type: "ext4",
+}
+
+android_system_image {
+    name: "rockchip_shared_system_image",
+    dirs: android_rootdirs,
+    symlinks: android_symlinks,
+    defaults: [
+        "rockchip_ssi_defaults",
+        "rockchip_ssi_component",
+    ],
+    deps: [
+        // DO NOT update this list. Instead, update the system_image_defaults to
+        // sync with the base_system.mk
+        "logpersist.start", // cf only
+    ],
+}
